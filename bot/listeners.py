@@ -19,7 +19,7 @@ class Listeners(Cog):
         "When the bot is connected and ready to operate"
 
         await self.bot.change_presence(
-            status=discord.Status.online, activity=discord.Game("VoltaML - /dream")
+            status=discord.Status.online, activity=discord.Game("VoltaML - /text2image")
         )
 
 
