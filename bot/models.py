@@ -101,6 +101,7 @@ class Models(Cog):
 
         if status == 200:
             await message.edit(content=f"{response['message']}: {model}")
+            await shared_bot.models.refresh_available_models()
         else:
             await message.edit(content=f"Error: **{response.get('detail')}**")
 
@@ -121,6 +122,7 @@ class Models(Cog):
 
         if status == 200:
             await message.edit(content=f"{response['message']}: {model}")
+            await shared_bot.models.refresh_available_models()
         else:
             await message.edit(content=f"Error: {status}")
 

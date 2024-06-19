@@ -37,3 +37,17 @@ class BotModelManager:
         "Set the internal loaded models"
 
         self._loaded_models = value
+
+    async def refresh_loaded_models(self):
+        "Refresh the loaded models"
+
+        self._loaded_models, code = await get_loaded_models()
+
+        return self._loaded_models, code
+
+    async def refresh_available_models(self):
+        "Refresh the available models"
+
+        self._cached_models, code = await get_available_models()
+
+        return self._cached_models, code
