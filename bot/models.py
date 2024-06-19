@@ -8,7 +8,6 @@ from discord.ext.commands import Cog, Context
 from bot import shared as shared_bot
 from bot.helper import get_available_models, get_loaded_models
 from core import shared
-from core.types import InferenceBackend
 
 if TYPE_CHECKING:
     from bot.bot import ModularBot
@@ -25,6 +24,8 @@ class Models(Cog):
     @commands.has_permissions(administrator=True)
     async def loaded_models(self, ctx: Context) -> None:
         "Show models loaded in the API"
+
+        await ctx.defer()
 
         async with ClientSession() as session:
             async with session.get(
@@ -52,6 +53,8 @@ class Models(Cog):
     async def available_models(self, ctx: Context) -> None:
         "List all available models"
 
+        await ctx.defer()
+
         available_models, status = await get_available_models()
         shared_bot.models.set_cached_available_models(available_models)
         available_models, status = await shared_bot.models.cached_available_models()
@@ -61,27 +64,37 @@ class Models(Cog):
 
         if status == 200:
             await ctx.send(
-                "Available models:\n`{}`".format("\n".join(available_models))
+                "Available models:\n`{}`".format(
+                    "\n".join([i.path for i in available_models])
+                    if available_models
+                    else "No models available"
+                )
             )
         else:
             await ctx.send(f"Error: {status}")
 
     @commands.hybrid_command(name="load")
     @commands.has_permissions(administrator=True)
-    async def load_model(
-        self,
-        ctx: Context,
-        model: str,
-        backend: InferenceBackend = "PyTorch",
-    ) -> None:
+    async def load_model(self, ctx: Context, model: str) -> None:
         "Load a model"
 
         message = await ctx.send(f"Loading model {model}...")
 
+        available_models, status = await get_available_models()
+        resolved_model = next((i for i in available_models if i.path == model), None)
+
+        if not resolved_model:
+            await message.edit(content=f"Model not found: {model}")
+            return
+
         async with ClientSession() as session:
             async with session.post(
                 f"http://localhost:{shared.api_port}/api/models/load",
-                params={"model": model, "backend": backend},
+                params={
+                    "model": resolved_model.path,
+                    "backend": resolved_model.backend,
+                    "type": resolved_model.type,
+                },
             ) as response:
                 status = response.status
                 response = await response.json()

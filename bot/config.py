@@ -2,7 +2,8 @@ import logging
 from dataclasses import dataclass, field
 
 from dataclasses_json.api import DataClassJsonMixin
-from diffusers.schedulers.scheduling_utils import KarrasDiffusionSchedulers
+
+from .types import Samplers
 
 logger = logging.getLogger(__name__)
 
@@ -26,10 +27,12 @@ class Config(DataClassJsonMixin):
     default_height: int = 512
     default_count: int = 1
     default_steps: int = 30
-    default_scheduler: KarrasDiffusionSchedulers = (
-        KarrasDiffusionSchedulers.DPMSolverMultistepScheduler
-    )
+    default_scheduler: Samplers = Samplers.DPMPP_2M
     default_cfg: float = 7.0
+
+    default_adetailer: bool = False
+    default_hires_fix: bool = False
+
     default_verbose: bool = False
 
 

@@ -1,17 +1,25 @@
 import asyncio
 import difflib
-from typing import Any, Dict, List, Literal
+from typing import TYPE_CHECKING, Any, Dict, List, Literal
 
 import aiohttp
 from aiohttp import ClientSession
 
 from bot import shared as shared_bot
+from core.types import ModelResponse
+
+if TYPE_CHECKING:
+    from ..core.types import ModelResponse
 
 
 async def find_closest_model(model: str):
     """Find the closest model to the one provided"""
     models, _ = await shared_bot.models.cached_loaded_models()
-    return difflib.get_close_matches(model, models, n=1, cutoff=0.1)[0]
+    res = difflib.get_close_matches(model, models, n=1, cutoff=0.1)
+
+    if not res:
+        return None
+    return res[0]
 
 
 async def inference_call(
@@ -41,7 +49,7 @@ async def inference_call(
     return status, response
 
 
-async def get_available_models():
+async def get_available_models() -> tuple[list[ModelResponse], int]:
     "List all available models"
 
     from core import shared
@@ -51,15 +59,15 @@ async def get_available_models():
             f"http://localhost:{shared.api_port}/api/models/available"
         ) as response:
             status = response.status
-            data: List[Dict[str, Any]] = await response.json()
+            rec: List[Dict[str, Any]] = await response.json()
+            data = [ModelResponse(**i) for i in rec]
             models = [
-                i["name"]
+                i
                 for i in filter(
                     lambda model: (
-                        model["valid"] is True
+                        model.valid is True
                         and (
-                            model["backend"] == "PyTorch"
-                            or model["backend"] == "AITemplate"
+                            model.backend == "PyTorch" or model.backend == "AITemplate"
                         )
                     ),
                     data,
@@ -79,15 +87,15 @@ async def get_loaded_models():
             f"http://localhost:{shared.api_port}/api/models/loaded"
         ) as response:
             status = response.status
-            data: List[Dict[str, Any]] = await response.json()
+            rec: List[Dict[str, Any]] = await response.json()
+            data = [ModelResponse(**i) for i in rec]
             models = [
-                i["name"]
+                i.path
                 for i in filter(
                     lambda model: (
-                        model["valid"] is True
+                        model.valid is True
                         and (
-                            model["backend"] == "PyTorch"
-                            or model["backend"] == "AITemplate"
+                            model.backend == "PyTorch" or model.backend == "AITemplate"
                         )
                     ),
                     data,
