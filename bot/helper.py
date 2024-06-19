@@ -14,7 +14,11 @@ if TYPE_CHECKING:
 
 async def find_closest_model(model: str):
     """Find the closest model to the one provided"""
+
     models, _ = await shared_bot.models.cached_loaded_models()
+
+    if model == "":
+        return models[0]
     res = difflib.get_close_matches(model, models, n=1, cutoff=0.1)
 
     if not res:

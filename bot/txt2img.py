@@ -34,7 +34,7 @@ class Text2Image(Cog):
         self,
         ctx: Context,
         prompt: str,
-        model: str,
+        model: str = "",
         negative_prompt: str = "",
         guidance_scale: float = config.default_cfg,
         steps: int = config.default_steps,
