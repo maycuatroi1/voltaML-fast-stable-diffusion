@@ -6,6 +6,6 @@ pyngrok==7.0.0
 nest_asyncio==1.5.8
 fastapi-analytics==1.1.5
 fastapi-simple-cachecontrol==0.1.0
-python-multipart==0.0.6
+python-multipart>=0.0.7
 streaming-form-data==1.13.0
 rich==13.6.0
